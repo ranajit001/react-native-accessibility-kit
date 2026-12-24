@@ -1,0 +1,44 @@
+// Tells Gradle (Android's build tool) how to build this package.
+// It runs as part of the app that installs the package, so "rootProject" is that app.
+
+// Use the version set by the app that installs this package, or a default.
+def safeExtGet(name, fallback) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+// Newer Android Gradle Plugins (9+) can compile Kotlin without the extra plugin.
+def needsKotlinPlugin() {
+  def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize(".")[0].toInteger()
+  def builtInKotlin = providers.gradleProperty("android.builtInKotlin").getOrElse("true").toBoolean()
+  return agpMajor < 9 || !builtInKotlin
+}
+
+// This is a library, not an app.
+apply plugin: "com.android.library"
+if (needsKotlinPlugin()) {
+  apply plugin: "org.jetbrains.kotlin.android"
+}
+// Runs codegen, which creates NativeAccessibilityKitSpec from src/NativeAccessibilityKit.ts.
+apply plugin: "com.facebook.react"
+
+android {
+  // Unique name of this library. Matches the package line in the Kotlin files.
+  namespace "com.accessibilitykit"
+  // Android version whose APIs we can use in the code.
+  compileSdk safeExtGet("compileSdkVersion", 36)
+
+  defaultConfig {
+    // Oldest Android version supported (24 = Android 7.0).
+    minSdkVersion safeExtGet("minSdkVersion", 24)
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+dependencies {
+  // Gives the Kotlin code access to React Native classes. The app decides the version.
+  implementation "com.facebook.react:react-android"
+}

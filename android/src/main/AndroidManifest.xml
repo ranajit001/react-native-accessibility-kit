@@ -1,0 +1,5 @@
+<!--
+  Tells Android what this package contains. It is merged into the app's own manifest.
+  Empty for now: the AccessibilityService will be declared here.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

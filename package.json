@@ -1,0 +1,45 @@
+{
+  "name": "react-native-accessibility-kit",
+  "version": "1.0.0",
+  "description": "Interact with other Android apps from React Native using an AccessibilityService.",
+  "keywords": [
+    "react-native",
+    "android",
+    "accessibility",
+    "accessibility-service",
+    "automation"
+  ],
+  "homepage": "https://github.com/ranajit001/react-native-accessibility-kit#readme",
+  "bugs": {
+    "url": "https://github.com/ranajit001/react-native-accessibility-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ranajit001/react-native-accessibility-kit.git"
+  },
+  "license": "MIT",
+  "author": "Ranajit Bangal",
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "files": ["dist", "src", "android", "!android/build"],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-native": "^0.89.1",
+    "typescript": "^7.1.2"
+  },
+  "codegenConfig":{
+    "name":"AccessibilityKitSpec",
+    "type":"modules",
+    "jsSrcsDir": "src",
+    "android": { "javaPackageName": "com.accessibilitykit" }
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  }
+}
