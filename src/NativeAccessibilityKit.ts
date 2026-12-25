@@ -12,7 +12,7 @@
  */
 
 import { TurboModuleRegistry, type TurboModule } from 'react-native';
-import type { IScreenNode } from './types';
+import type { IScreenTree } from './types';
 
 export interface Spec extends TurboModule {
   // Test
@@ -26,10 +26,13 @@ export interface Spec extends TurboModule {
   globalAction(action: string): Promise<boolean>;
   click(x: number, y: number): Promise<boolean>;
   type(text: string): Promise<boolean>;
-  swipe(x1: number, y1: number, x2: number, y2: number): Promise<boolean>;
+  longPress(x: number, y: number): Promise<boolean>;
+  pressEnter(): Promise<boolean>;
+  swipe(x1: number, y1: number, x2: number, y2: number, durationMs: number): Promise<boolean>;
 
   // Perception
-  getElements(): Promise<IScreenNode[]>;
+  getScreenTree(): Promise<IScreenTree>;
+  waitForChange(timeoutMs: number): Promise<boolean>;
 
   // Capture
   takeScreenshot(): Promise<string>;

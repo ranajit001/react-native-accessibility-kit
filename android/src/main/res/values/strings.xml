@@ -1,0 +1,5 @@
+<resources>
+    <string name="accessibility_service_description">
+        Allows authorized applications to observe screen elements and perform device interactions on your behalf.
+    </string>
+</resources>
