@@ -26,6 +26,8 @@ export interface Spec extends TurboModule {
   globalAction(action: string): Promise<boolean>;
   click(x: number, y: number): Promise<boolean>;
   type(text: string): Promise<boolean>;
+  clickNode(id: number): Promise<boolean>;
+  typeInto(id: number, text: string): Promise<boolean>;
   longPress(x: number, y: number): Promise<boolean>;
   pressEnter(): Promise<boolean>;
   swipe(x1: number, y1: number, x2: number, y2: number, durationMs: number): Promise<boolean>;

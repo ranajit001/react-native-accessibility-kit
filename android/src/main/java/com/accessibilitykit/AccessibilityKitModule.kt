@@ -67,6 +67,11 @@ class AccessibilityKitModule(
     // Saves screenshots in the background, so the app does not freeze.
     private val screenshotExecutor = Executors.newSingleThreadExecutor()
 
+    // The real items of the latest screen tree. TypeScript only gets their ids.
+    // Ids are never reused, so an id from an old tree cannot hit the wrong item.
+    private val nodesById = mutableMapOf<Int, AccessibilityNodeInfo>()
+    private var nextNodeId = 1
+
     override fun getName(): String = NAME
 
     // Called when React Native shuts the module down.
@@ -184,6 +189,48 @@ class AccessibilityKitModule(
         }
     }
 
+    /** Presses an item from the latest screen tree, without using its position. */
+    override fun clickNode(id: Double, promise: Promise) {
+        withService(promise, "CLICK_NODE_ERROR") {
+            val node = nodesById[id.toInt()]
+
+            if (node == null) {
+                promise.resolve(false)
+                return@withService
+            }
+
+            // Lists reuse their rows, so check that the item still shows the same thing.
+            val labelBefore = labelOf(node)
+            val isSame = node.refresh() && labelOf(node) == labelBefore
+
+            // A text is often not clickable itself, but the box around it is.
+            val target = generateSequence(node) { it.parent }.firstOrNull { it.isClickable }
+
+            promise.resolve(
+                isSame && target != null && target.isEnabled &&
+                    target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            )
+        }
+    }
+
+    /** Writes text into an input from the latest screen tree. It replaces the old text. */
+    override fun typeInto(id: Double, text: String, promise: Promise) {
+        withService(promise, "TYPE_INTO_ERROR") {
+            val node = nodesById[id.toInt()]
+
+            // refresh() updates the item, and returns false when it is no longer on screen.
+            if (node == null || !node.refresh() || !node.isEditable) {
+                promise.resolve(false)
+                return@withService
+            }
+
+            // Select it too, so that pressEnter() works afterwards.
+            node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+
+            promise.resolve(setText(node, text))
+        }
+    }
+
     /** Holds a finger at (x, y), in screen pixels. */
     override fun longPress(x: Double, y: Double, promise: Promise) {
         withService(promise, "LONG_PRESS_ERROR") { service ->
@@ -209,17 +256,7 @@ class AccessibilityKitModule(
                 return@withService
             }
 
-            // Android takes the new text inside a Bundle (a set of key-value pairs).
-            val arguments = Bundle().apply {
-                putCharSequence(
-                    AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-                    text
-                )
-            }
-
-            promise.resolve(
-                input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
-            )
+            promise.resolve(setText(input, text))
         }
     }
 
@@ -269,6 +306,9 @@ class AccessibilityKitModule(
                 promise.reject("NO_ACTIVE_WINDOW", "No readable window is active.")
                 return@withService
             }
+
+            // Forget the items of the previous tree.
+            nodesById.clear()
 
             val nodes = Arguments.createArray()
             collectTree(root, nodes)
@@ -359,6 +399,23 @@ class AccessibilityKitModule(
     private fun findSelectedInput(service: KitAccessibilityService): AccessibilityNodeInfo? =
         service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
 
+    /** Replaces the text of an input. Returns false when the input does not accept it. */
+    private fun setText(input: AccessibilityNodeInfo, text: String): Boolean {
+        // Android takes the new text inside a Bundle (a set of key-value pairs).
+        val arguments = Bundle().apply {
+            putCharSequence(
+                AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+                text
+            )
+        }
+
+        return input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)
+    }
+
+    /** What the user sees or hears for this item. */
+    private fun labelOf(node: AccessibilityNodeInfo): String =
+        "${node.text}|${node.contentDescription}"
+
     /** Sends a finger movement to Android. Returns true once it has finished. */
     private fun performGesture(
         service: KitAccessibilityService,
@@ -419,8 +476,12 @@ class AccessibilityKitModule(
 
         if (!isUseful) return
 
+        val id = nextNodeId++
+        nodesById[id] = node
+
         // These names must match IScreenTreeNode in types.ts.
         val element = Arguments.createMap().apply {
+            putInt("id", id)
             // "android.widget.Button" becomes "Button".
             putString("type", node.className?.toString()?.substringAfterLast('.') ?: "View")
             putString("text", text)

@@ -40,6 +40,16 @@ export type GlobalAction =
 export interface IAction {
   click(x: number, y: number): Promise<boolean>;
   type(text: string): Promise<boolean>;
+  /**
+   * Presses an item from the latest screen tree, or the clickable item around it.
+   * Returns false when the item is gone, has changed, or cannot be clicked.
+   */
+  clickNode(id: number): Promise<boolean>;
+  /**
+   * Writes text straight into an input from the latest screen tree, replacing its text.
+   * Returns false when the item is gone or is not an input.
+   */
+  typeInto(id: number, text: string): Promise<boolean>;
   /** Holds a finger at (x, y) long enough to count as a long press. */
   longPress(x: number, y: number): Promise<boolean>;
   /** Presses Enter/Search/Send in the selected input. Needs Android 11 or newer. */
@@ -62,6 +72,8 @@ export interface ICapture {
 
 /** One item in the screen tree, with the items inside it in `children`. */
 export interface IScreenTreeNode extends IScreenNode {
+  /** Use it with `clickNode` and `typeInto`. Valid until the next `getScreenTree()`. */
+  id: number;
   /** Android class without its package, such as 'Button' or 'EditText'. */
   type: string;
   /** Hidden label for screen readers. Icons often have this instead of text. */

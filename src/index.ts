@@ -14,6 +14,8 @@ export function createAccessibilityKit(): IAccessibilityKit {
      action: {
       click: (x, y) => NativeAccessibilityKit.click(x, y),
       type: (text) => NativeAccessibilityKit.type(text),
+      clickNode: (id) => NativeAccessibilityKit.clickNode(id),
+      typeInto: (id, text) => NativeAccessibilityKit.typeInto(id, text),
       longPress: (x, y) => NativeAccessibilityKit.longPress(x, y),
       pressEnter: () => NativeAccessibilityKit.pressEnter(),
       swipe: (x1, y1, x2, y2, durationMs = 300) =>
