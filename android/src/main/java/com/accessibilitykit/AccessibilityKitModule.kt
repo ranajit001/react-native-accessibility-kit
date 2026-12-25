@@ -1,54 +1,97 @@
 package com.accessibilitykit
 
-import android.accessibilityservice.AccessibilityServiceInfo
-import android.content.Context
-import android.content.Intent
-import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 
 /**
- * The Kotlin side of the package: the code that runs when TypeScript calls a native method.
+ * The Kotlin side of the package: runs when TypeScript calls a native method.
  *
- * It extends NativeAccessibilityKitSpec, which codegen creates from the `Spec` interface in
- * src/NativeAccessibilityKit.ts. Every method in `Spec` must be overridden here.
- *
- * Methods answer through a Promise: resolve() returns a value to `await` in TypeScript,
- * and reject() throws an error there.
+ * Kotlin used in this file:
+ * - `package`: the Kotlin namespace of this file.
+ * - `ReactApplicationContext`: gives access to the Android application context.
+ * - `NativeAccessibilityKitSpec`: abstract class that codegen creates from `Spec`.
+ * - `companion object`: holds class-level members, like `static` in TypeScript.
+ * - `override`: implements a method inherited from the abstract class.
+ * - `Promise`: sends the result back to TypeScript later.
+ * - `promise.resolve()`: returns a successful result.
+ * - `promise.reject()`: returns an error.
  */
-class AccessibilityKitModule(reactContext: ReactApplicationContext) :
-  NativeAccessibilityKitSpec(reactContext) {
 
-  /** True when the user has turned on an accessibility service that belongs to this app. */
-  override fun isServiceEnabled(promise: Promise) {
-    val manager = reactApplicationContext
-      .getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
 
-    // All accessibility services turned on in the phone, from every app.
-    val services = manager.getEnabledAccessibilityServiceList(
-      AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-    )
 
-    // Is one of them ours? `it` is the service being checked.
-    val enabled = services.any {
-      it.resolveInfo.serviceInfo.packageName == reactApplicationContext.packageName
+
+
+
+class AccessibilityKitModule(
+    reactContext: ReactApplicationContext
+) : NativeAccessibilityKitSpec(reactContext) {
+
+    companion object {
+        const val NAME = "AccessibilityKit"
     }
 
-    promise.resolve(enabled)
-  }
+    override fun getName(): String = NAME
 
-  /** Opens the Accessibility settings. Only the user can turn the service on. */
-  override fun openAccessibilitySettings(promise: Promise) {
-    try {
-      // An Intent asks Android to open a screen.
-      val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-      // Needed because we may be opening the screen from outside an Activity.
-      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      reactApplicationContext.startActivity(intent)
-      promise.resolve(null)
-    } catch (error: Exception) {
-      promise.reject("OPEN_SETTINGS_FAILED", error)
+    // Test native communication
+    override fun sayHello(promise: Promise) {
+        promise.resolve("Hello from AccessibilityKit!")
     }
-  }
+
+    // Service management
+    override fun isServiceEnabled(promise: Promise) {
+        // TODO: Check accessibility service status
+        notImplemented(promise)
+    }
+
+    override fun openAccessibilitySettings(promise: Promise) {
+        // TODO: Open Android accessibility settings
+        notImplemented(promise)
+    }
+
+    // Action
+    override fun globalAction(action: String, promise: Promise) {
+        // TODO: Perform system navigation
+        notImplemented(promise)
+    }
+
+    override fun click(x: Double, y: Double, promise: Promise) {
+        // TODO: Perform screen tap
+        notImplemented(promise)
+    }
+
+    override fun type(text: String, promise: Promise) {
+        // TODO: Enter text into focused input
+        notImplemented(promise)
+    }
+
+    override fun swipe(
+        x1: Double,
+        y1: Double,
+        x2: Double,
+        y2: Double,
+        promise: Promise
+    ) {
+        // TODO: Perform swipe gesture
+        notImplemented(promise)
+    }
+
+    // Perception
+    override fun getElements(promise: Promise) {
+        // TODO: Retrieve accessibility tree elements
+        notImplemented(promise)
+    }
+
+    // Capture
+    override fun takeScreenshot(promise: Promise) {
+        // TODO: Capture screen
+        notImplemented(promise)
+    }
+
+    // Internal helpers
+    private fun notImplemented(promise: Promise) {
+        promise.reject(
+            "NOT_IMPLEMENTED",
+            "This method has not been implemented yet."
+        )
+    }
 }

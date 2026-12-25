@@ -1,8 +1,40 @@
+/**
+ * TurboModule specification for react-native-accessibility-kit.
+ *
+ * React Native Codegen reads this file to generate native bindings
+ * between JavaScript and Kotlin.
+ *
+ * Codegen does not support multiple interface inheritance or all
+ * TypeScript utility and indexed access types.
+ *
+ * Therefore, native methods are explicitly declared here, while
+ * shared data types and public SDK interfaces remain in types.ts.
+ */
+
 import { TurboModuleRegistry, type TurboModule } from 'react-native';
+import type { IScreenNode } from './types';
 
 export interface Spec extends TurboModule {
+  // Test
+  sayHello(): Promise<string>;
+
+  // Service management
   isServiceEnabled(): Promise<boolean>;
   openAccessibilitySettings(): Promise<void>;
+
+  // Action
+  globalAction(action: string): Promise<boolean>;
+  click(x: number, y: number): Promise<boolean>;
+  type(text: string): Promise<boolean>;
+  swipe(x1: number, y1: number, x2: number, y2: number): Promise<boolean>;
+
+  // Perception
+  getElements(): Promise<IScreenNode[]>;
+
+  // Capture
+  takeScreenshot(): Promise<string>;
 }
 
-export default TurboModuleRegistry.getEnforcing<Spec>('AccessibilityKit');
+export default TurboModuleRegistry.getEnforcing<Spec>(
+  'AccessibilityKit'
+);
