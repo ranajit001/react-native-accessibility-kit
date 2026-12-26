@@ -21,7 +21,12 @@
   "author": "Ranajit Bangal",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
-  "files": ["dist", "src", "android", "!android/build"],
+  "files": [
+    "dist",
+    "src",
+    "android",
+    "!android/build"
+  ],
   "scripts": {
     "build": "tsc",
     "prepare": "npm run build"
@@ -42,6 +47,6 @@
   },
   "peerDependencies": {
     "react": "*",
-    "react-native": "*"
+    "react-native": ">=0.89.0"
   }
 }
