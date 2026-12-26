@@ -1,6 +1,6 @@
 {
   "name": "react-native-accessibility-kit",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Interact with other Android apps from React Native using an AccessibilityService.",
   "keywords": [
     "react-native",
