@@ -1,8 +1,19 @@
 <!--
   Tells Android what this package contains. It is merged into the app's own manifest.
-  It declares the accessibility service, so every app that installs the package gets it.
+  The accessibility service is included. Apps using media or notifications register the listener themselves.
+
+  Sensitive permissions are not here, because every app would ask for them. Add the ones you use to
+  your app's own manifest: WRITE_SETTINGS, READ_CONTACTS, MANAGE_EXTERNAL_STORAGE.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Since Android 11, an app only sees the apps it asks for: here, all apps in the launcher. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application>
         <service
