@@ -6,7 +6,25 @@ It uses Android's official [`AccessibilityService`](https://developer.android.co
 
 > **This page describes 0.2.0, which is not on npm yet.** For the published version, read the [0.1.0 documentation](docs/v0.1.0/README.md). To upgrade, see [Migrating from 0.1.0](#migrating-from-010).
 
-[Manifest and user access](#manifest-and-user-access) · [Modules and methods](#modules-and-methods) · [Quick start](#quick-start) · [Errors](#errors) · [Good to know](#good-to-know) · [Migrating from 0.1.0](#migrating-from-010) · [More documentation](#more-documentation)
+[`true` does not mean the screen is ready](#true-does-not-mean-the-screen-is-ready) · [Manifest and user access](#manifest-and-user-access) · [Modules and methods](#modules-and-methods) · [Quick start](#quick-start) · [Errors](#errors) · [Good to know](#good-to-know) · [Migrating from 0.1.0](#migrating-from-010) · [More documentation](#more-documentation)
+
+## `true` does not mean the screen is ready
+
+Every action tells you whether **Android did it**, not whether the **screen has changed**.
+
+| Result | Meaning |
+|---|---|
+| `true` | Android accepted or finished the action |
+| `false` | The action was not done |
+| Error with a `code` | Something is wrong, for example the service is off. See [Errors](#errors). |
+
+After `true`, the next screen can still be loading, or the app may not react at all. **Before the next step, read the screen again and check for the item you need.**
+
+```ts
+await kit.app.launch('com.android.settings'); // true: Android accepted it
+const { packageName } = await kit.perception.getScreenTree();
+// For a moment, packageName can still be the old app. Read again until it is the new one.
+```
 
 ## Manifest and user access
 
@@ -64,8 +82,6 @@ More about each permission: [Required access by feature](docs/needed-permissions
 ## Modules and methods
 
 Every method returns a `Promise`. The Output column shows what it resolves to. `?` marks an optional input. The named types are in [types.ts](src/types.ts).
-
-For actions, `true` means that Android accepted or finished the action, and `false` means that it was not done.
 
 | Method | Input | Output |
 |---|---|---|
@@ -228,7 +244,6 @@ If you see `'AccessibilityKit' could not be found`, rebuild the app with `npx re
 ## Good to know
 
 - **An `id` is only valid until the next `getScreenTree()`.** Read the tree again after every scroll or screen change.
-- **`true` does not mean that the app reacted.** Read the screen again to check the result.
 - **Some things stay blocked:** secure lock screens, apps that forbid screenshots, and apps that hide their content.
 - **The user sees a description of your service in Settings.** To change it, add this to your app's `android/app/src/main/res/values/strings.xml`:
 
