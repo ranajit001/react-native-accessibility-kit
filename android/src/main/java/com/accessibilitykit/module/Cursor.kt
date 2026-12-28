@@ -4,6 +4,9 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.accessibilityservice.GestureDescription.StrokeDescription
 import android.graphics.Path
+import android.graphics.Point
+import android.hardware.display.DisplayManager
+import android.view.Display
 import android.view.ViewConfiguration
 import com.accessibilitykit.KitAccessibilityService
 import com.facebook.react.bridge.Promise
@@ -68,10 +71,10 @@ internal object Cursor {
     private fun scroll(
         service: KitAccessibilityService, promise: Promise, x1: Float, y1: Float, x2: Float, y2: Float
     ) {
-        val screen = service.resources.displayMetrics
+        val screen = screenSize(service)
         val path = Path().apply {
-            moveTo(x1 * screen.widthPixels, y1 * screen.heightPixels) // finger down
-            lineTo(x2 * screen.widthPixels, y2 * screen.heightPixels) // drag to here
+            moveTo(x1 * screen.x, y1 * screen.y) // finger down
+            lineTo(x2 * screen.x, y2 * screen.y) // drag to here
         }
 
         performGesture(service, promise, StrokeDescription(path, 0, SCROLL_DURATION_MS))
@@ -89,9 +92,9 @@ internal object Cursor {
         useScreenRatio: Boolean, 
         promise: Promise
     ) {
-        val screen = service.resources.displayMetrics
-        val scaleX = if (useScreenRatio) screen.widthPixels else 1
-        val scaleY = if (useScreenRatio) screen.heightPixels else 1
+        val screen = screenSize(service)
+        val scaleX = if (useScreenRatio) screen.x else 1
+        val scaleY = if (useScreenRatio) screen.y else 1
 
         val strokes = Array(touches.size()) { index ->
             val touch = touches.getMap(index)!!
@@ -106,6 +109,17 @@ internal object Cursor {
     }
 
     // ---------- Internal helpers ----------
+
+    /**
+     * The whole screen in pixels: x is the width and y is the height. displayMetrics cannot be used
+     * here, because it leaves out the system bars.
+     */
+    @Suppress("DEPRECATION") // the newer API needs Android 11
+    private fun screenSize(service: KitAccessibilityService) = Point().also { size ->
+        service.getSystemService(DisplayManager::class.java)
+            .getDisplay(Display.DEFAULT_DISPLAY)
+            .getRealSize(size)
+    }
 
     // Users can change how long a long press takes, so ask Android and add a little.
     private fun longPressMs() = ViewConfiguration.getLongPressTimeout() + 200L

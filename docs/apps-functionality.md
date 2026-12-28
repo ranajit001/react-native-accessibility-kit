@@ -26,7 +26,7 @@ getInstalledApps()  launch()      openIntent()
        │               │           putExtras()
  Extract names         │               │
        │               └───────┬───────┘
- Sort by name                  │
+       │                       │
        │                  startActivity()
    toJsArray()                 │
        │                   Android OS
@@ -64,7 +64,7 @@ Opening Settings returns before the user makes a choice. Check the connection ag
 
 **Signature** `getInstalledApps(): Promise<IInstalledApp[]>`
 
-Call this method without arguments to get the launcher apps visible to your app. The list is sorted by display name and contains one entry per package. Background-only packages and apps without a visible launcher entry may be absent.
+Call this method without arguments to get the launcher apps visible to your app. The list contains one entry per package, in the order Android returns them. Background-only packages and apps without a visible launcher entry may be absent.
 
 ```ts
 const apps: IInstalledApp[] = await app.getInstalledApps();
@@ -84,6 +84,12 @@ Example result on a device with Chrome and WhatsApp installed
 ```
 
 Show `name` in your UI and keep `packageName` as the list key and launch argument. Different apps can share a display name.
+
+### Sort by name
+
+```ts
+const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));
+```
 
 ### Filter an app picker
 
