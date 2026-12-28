@@ -236,6 +236,20 @@ If you see `'AccessibilityKit' could not be found`, rebuild the app with `npx re
   <string name="accessibility_service_description">Explain here what your app does with this access.</string>
   ```
 
+### Reliable screen reading
+
+> **The kit follows every window that opens or closes**, such as an app, the notification panel or a pop-up. `getScreenTree()` reads the window that is active now, also right after a fast app switch.
+
+The accessibility service uses this setting:
+
+```xml
+android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
+```
+
+Without [`flagRetrieveInteractiveWindows`](https://developer.android.com/reference/android/accessibilityservice/AccessibilityServiceInfo#FLAG_RETRIEVE_INTERACTIVE_WINDOWS), Android can lose track of the active window after another one closes, and `getScreenTree()` keeps failing with `NO_ACTIVE_WINDOW`.
+
+The setting is already included, so you do not have to add it to your app. If your app has its own `accessibility_service_config.xml`, keep this flag in it.
+
 ### Privacy and Google Play
 
 This package can read everything on the screen, including private messages. Tell your users what you read, why, and where you send it, and ask before you start.

@@ -1,8 +1,12 @@
+<!--
+  flagRetrieveInteractiveWindows: Android follows every window that opens or closes. Without it,
+  getScreenTree() can fail with NO_ACTIVE_WINDOW after a window closes.
+-->
 <accessibility-service
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/accessibility_service_description"
     android:accessibilityEventTypes="typeAllMask"
-    android:accessibilityFlags="flagDefault"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:notificationTimeout="100"
     android:canRetrieveWindowContent="true"
