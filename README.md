@@ -4,7 +4,7 @@ Read the screen and control other Android apps from React Native: tap, type, scr
 
 It uses Android's official [`AccessibilityService`](https://developer.android.com/guide/topics/ui/accessibility/service), which the user turns on in the phone's settings. **Android only.** iOS is not supported.
 
-> **This page describes 0.2.0, which is not on npm yet.** For the published version, read the [0.1.0 documentation](docs/v0.1.0/README.md). To upgrade, see [Migrating from 0.1.0](#migrating-from-010).
+**Tested on Android 16** (OnePlus phone) **and Android 12** (emulator).
 
 [`true` does not mean the screen is ready](#true-does-not-mean-the-screen-is-ready) · [Manifest and user access](#manifest-and-user-access) · [Modules and methods](#modules-and-methods) · [Quick start](#quick-start) · [Errors](#errors) · [Good to know](#good-to-know) · [Migrating from 0.1.0](#migrating-from-010) · [More documentation](#more-documentation)
 
@@ -96,7 +96,7 @@ Every method returns a `Promise`. The Output column shows what it resolves to. `
 | `notifications()` | None | `boolean` |
 | `quickSettings()` | None | `boolean` |
 | `powerDialog()` | None | `boolean` |
-| `toggleSplitScreen()` | None | `boolean` |
+| `toggleSplitScreen()` | None | `boolean`: `false` when the phone does not support it |
 | `lockScreen()` (Android 9+) | None | `boolean` |
 | `takeScreenshot()` (Android 9+) | None | `boolean`: a normal screenshot, saved to the gallery. You get no file address. |
 | **Cursor** `kit.cursor` | Positions are screen pixels | [See detailed description](docs/cursor-functionality.md) |
@@ -165,19 +165,12 @@ Every method returns a `Promise`. The Output column shows what it resolves to. `
 
 ### 1. Install
 
-Until 0.2.0 is on npm, build it from the source. In the package folder:
-
 ```bash
-npm install
-npm pack
-```
-
-In your app, install the file that `npm pack` created, then rebuild. Reloading JavaScript is not enough.
-
-```bash
-npm install ../path/to/react-native-accessibility-kit-<version>.tgz
+npm install react-native-accessibility-kit
 npx react-native run-android
 ```
+
+The package contains native code, so rebuild the app after you install it. Reloading JavaScript is not enough.
 
 ### 2. Create the kit and ask for access
 

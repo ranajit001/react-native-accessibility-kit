@@ -1,6 +1,6 @@
 # react-native-accessibility-kit 0.1.0
 
-> **Published release** · [0.1.0 source](https://github.com/ranajit001/react-native-accessibility-kit/tree/v0.1.0) · [0.2.0 preview](../../README.md) · [Migration guide](../../README.md#migrating-from-010)
+> **Old release** · [0.1.0 source](https://github.com/ranajit001/react-native-accessibility-kit/tree/v0.1.0) · [Current documentation](../../README.md) · [Migration guide](../../README.md#migrating-from-010)
 >
 > These examples use the original `kit.action` and `kit.capture` APIs. The installation command below pins this release.
 
